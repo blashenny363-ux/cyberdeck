@@ -1,7 +1,45 @@
-# cyberdeck
+pkg update -y && pkg upgrade -y
+pkg install -y x11-repo
+pkg install -y termux-x11-nightly proot-distro pulseaudio wget
+proot-distro install debian
 
-apt update
-apt upgrade -y
-apt install zsh micro wget curl -y
-pkg install python -y
-sh -c "$(curl -fsSL https://github.com/Cabbagec/termux-ohmyzsh/raw/
+proot-distro login debian --shared-tmp -- bash -c "
+export DEBIAN_FRONTEND=noninteractive
+apt update && apt upgrade -y
+apt install -y sudo nano wget dbus-x11 xfce4 xfce4-goodies xfce4-whiskermenu-plugin desktop-base fonts-noto papirus-icon-theme arc-theme firefox-esr
+useradd -m -s /bin/bash -G sudo debuser
+echo 'debuser:debian' | chpasswd
+mkdir -p /home/debuser/.config/autostart
+cat > /home/debuser/.apply-theme.sh <<'EOS'
+#!/bin/bash
+sleep 6
+xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s 'Arc-Dark'
+xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s 'Papirus-Dark'
+xfconf-query -c xfwm4 -p /general/theme -n -t string -s 'Arc-Dark'
+rm -f \$HOME/.config/autostart/apply-theme.desktop
+EOS
+chmod +x /home/debuser/.apply-theme.sh
+cat > /home/debuser/.config/autostart/apply-theme.desktop <<'EOD'
+[Desktop Entry]
+Type=Application
+Name=Apply theme
+Exec=/home/debuser/.apply-theme.sh
+EOD
+chown -R debuser:debuser /home/debuser
+"
+
+cat > ~/start-debian.sh <<'EOF'
+#!/data/data/com.termux/files/usr/bin/bash
+pkill -f termux.x11 2>/dev/null
+pkill pulseaudio 2>/dev/null
+pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1"
+termux-x11 :0 >/dev/null 2>&1 &
+sleep 3
+am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1
+proot-distro login debian --user debuser --shared-tmp -- env DISPLAY=:0 PULSE_SERVER=127.0.0.1 dbus-launch --exit-with-session startxfce4
+EOF
+chmod +x ~/start-debian.sh
+
+echo 'pgrep -f termux.x11 >/dev/null || (bash ~/start-debian.sh >/dev/null 2>&1 &)' >> ~/.bashrc
+
+echo "ГОТОВО. Запуск: ~/start-debian.sh"
