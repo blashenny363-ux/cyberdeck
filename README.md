@@ -8,4 +8,4 @@ sleep 3
 am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1
 proot-distro login ubuntu --user debuser --shared-tmp -- env DISPLAY=:0 PULSE_SERVER=127.0.0.1 dbus-launch --exit-with-session startxfce4
 EOF
-chmod +x ~/start-ubuntu.sh && echo 'pgrep -f termux.x11 >/dev/null || (bash ~/start-ubuntu.sh >/dev/null 2>&1 &)' >> ~/.bashrc && echo "ГОТОВО. Запуск: ~/start-ubuntu.sh"
+chmod +x ~/start-ubuntu.sh && echo "ГОТОВО! Напиши ~/start-ubuntu.sh чтобы запустить рабочий стол."
