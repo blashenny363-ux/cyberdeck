@@ -14,7 +14,7 @@ small_heart = [
     "      *      "
 ]
 
-# Большое сердце (пульс)
+# Большое сердце
 big_heart = [
     "   *****   *****   ",
     "  ******* *******  ",
@@ -36,15 +36,15 @@ def clear():
 
 try:
     while True:
-        # Кадр 1: Маленькое (сжалось)
+        # Кадр 1: Маленькое
         clear()
-        print("\033[91m") # Красный
+        print("\033[91m")
         for line in small_heart:
-            print("     " + line) # Сдвигаем вправо для центровки
+            print("     " + line)
         print("\033[0m")
         time.sleep(0.6)
 
-        # Кадр 2: Большое (пульс)
+        # Кадр 2: Большое
         clear()
         print("\033[91m")
         for line in big_heart:
@@ -56,62 +56,3 @@ except KeyboardInterrupt:
     clear()
     print("Пульс остановлен.")
 PYEOF
-python3 heart.pycat > heart.py << 'PYEOF'
-import time, os
-
-# Маленькое сердце
-small_heart = [
-    "  ***   ***  ",
-    " ***** ***** ",
-    "*************",
-    " *********** ",
-    "  *********  ",
-    "   *******   ",
-    "    *****    ",
-    "     ***     ",
-    "      *      "
-]
-
-# Большое сердце (пульс)
-big_heart = [
-    "   *****   *****   ",
-    "  ******* *******  ",
-    " ***************** ",
-    "*******************",
-    " ***************** ",
-    "  ***************  ",
-    "   *************   ",
-    "    ***********    ",
-    "     *********     ",
-    "      *******      ",
-    "       *****       ",
-    "        ***        ",
-    "         *         "
-]
-
-def clear():
-    os.system('clear' if os.name == 'posix' else 'cls')
-
-try:
-    while True:
-        # Кадр 1: Маленькое (сжалось)
-        clear()
-        print("\033[91m") # Красный
-        for line in small_heart:
-            print("     " + line) # Сдвигаем вправо для центровки
-        print("\033[0m")
-        time.sleep(0.6)
-
-        # Кадр 2: Большое (пульс)
-        clear()
-        print("\033[91m")
-        for line in big_heart:
-            print(line)
-        print("\033[0m")
-        time.sleep(0.6)
-
-except KeyboardInterrupt:
-    clear()
-    print("Пульс остановлен.")
-PYEOF
-python3 heart.py
