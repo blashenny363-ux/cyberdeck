@@ -1,97 +1,61 @@
+import math
+import os
+import sys
 import time
-import os
 
-def draw_heart(size):
-    os.system('clear')
-    print("\033[91m") # Красный цвет
-    
-    if size == "small":
-        heart = [
-            "  ***   ***  ",
-            " ***** ***** ",
-            "*************",
-            " *********** ",
-            "  *********  ",
-            "   *******   ",
-            "    *****    ",
-            "     ***     ",
-            "      *      "
-        ]
-    else:
-        heart = [
-            "   *****   *****   ",
-            "  ******* *******  ",
-            " ***************** ",
-            "*******************",
-            " ***************** ",
-            "  ***************  ",
-            "   *************   ",
-            "    ***********    ",
-            "     *********     ",
-            "      *******      ",
-            "       *****       ",
-            "        ***        ",
-            "         *         "
-        ]
-        
-    for line in heart:
-        print(line)
-    print("\033[0m")
+HEIGHT = 22          # высота сердца в строках
+WIDTH = 50           # ширина в символах (символы в 2 раза выше, чем шире)
+FPS = 30
+SPEED = 3.5          # скорость пульсации
 
-try:
-    while True:
-        draw_heart("small")
-        time.sleep(0.5)
-        draw_heart("big")
-        time.sleep(0.5)
-except KeyboardInterrupt:
-    os.system('clear')
-    print("Пока!")import time
-import os
+RED_DARK = 124
+RED_BRIGHT = 196
 
-def draw_heart(size):
-    os.system('clear')
-    print("\033[91m") # Красный цвет
-    
-    if size == "small":
-        heart = [
-            "  ***   ***  ",
-            " ***** ***** ",
-            "*************",
-            " *********** ",
-            "  *********  ",
-            "   *******   ",
-            "    *****    ",
-            "     ***     ",
-            "      *      "
-        ]
-    else:
-        heart = [
-            "   *****   *****   ",
-            "  ******* *******  ",
-            " ***************** ",
-            "*******************",
-            " ***************** ",
-            "  ***************  ",
-            "   *************   ",
-            "    ***********    ",
-            "     *********     ",
-            "      *******      ",
-            "       *****       ",
-            "        ***        ",
-            "         *         "
-        ]
-        
-    for line in heart:
-        print(line)
-    print("\033[0m")
 
-try:
-    while True:
-        draw_heart("small")
-        time.sleep(0.5)
-        draw_heart("big")
-        time.sleep(0.5)
-except KeyboardInterrupt:
-    os.system('clear')
-    print("Пока!")
+def heart_frame(scale, color):
+    """Рисует сердце по формуле (x^2 + y^2 - 1)^3 - x^2 * y^3 <= 0."""
+    try:
+        term_w, term_h = os.get_terminal_size()
+    except OSError:
+        term_w, term_h = 80, 30
+    pad_left = " " * max(0, (term_w - WIDTH) // 2)
+    pad_top = "\n" * max(0, (term_h - HEIGHT) // 2 - 1)
+
+    lines = []
+    for row in range(HEIGHT):
+        y = (1.3 - row * 2.6 / HEIGHT) / scale
+        line = []
+        for col in range(WIDTH):
+            x = (col - WIDTH / 2) * 3.0 / WIDTH / scale
+            inside = (x * x + y * y - 1) ** 3 - x * x * y ** 3 <= 0
+            line.append("█" if inside else " ")
+        lines.append(pad_left + "".join(line))
+
+    return pad_top + f"\033[38;5;{color}m" + "\n".join(lines) + "\033[0m"
+
+
+def main():
+    os.system("cls" if os.name == "nt" else "clear")  # заодно включает ANSI в Windows
+    sys.stdout.write("\033[?25l")                      # прячем курсор
+    start = time.time()
+
+    try:
+        while True:
+            t = (time.time() - start) * SPEED
+            p = t % (2 * math.pi)
+            # "тук-тук": два удара подряд, затем пауза
+            beat = max(0, math.sin(p)) ** 3 * 0.18 + max(0, math.sin(p * 2 - 0.8)) ** 3 * 0.06
+            scale = 0.8 * (1 + beat)
+            color = RED_BRIGHT if beat > 0.08 else RED_DARK
+
+            sys.stdout.write("\033[H" + heart_frame(scale, color))
+            sys.stdout.flush()
+            time.sleep(1 / FPS)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        sys.stdout.write("\033[?25h\033[0m\n")          # возвращаем курсор
+
+
+if __name__ == "__main__":
+    main()
