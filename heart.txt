@@ -1,0 +1,117 @@
+import time
+import math
+import os
+import sys
+
+def get_heart(r):
+    # Генерация точек сердца по математической формуле
+    points = []
+    for y in range(-15, 15):
+        for x in range(-30, 30):
+            x_norm = x / 15.0
+            y_norm = y / 15.0
+            # Формула сердца: (x^2 + y^2 - 1)^3 - x^2 * y^3 <= 0
+            if (x_norm**2 + y_norm**2 - 1)**3 - (x_norm**2) * (y_norm**3) <= 0:
+                points.append((x, y))
+    return points
+
+def draw_heart(points, rotation, symbols):
+    # Создаем пустой экран (30 строк, 60 столбцов)
+    screen = [[' ' for _ in range(60)] for _ in range(30)]
+    
+    for x, y in points:
+        # Вращение координат
+        rad = math.radians(rotation)
+        new_x = int(x * math.cos(rad) - y * math.sin(rad))
+        new_y = int(x * math.sin(rad) + y * math.cos(rad))
+        
+        # Сдвигаем в центр экрана
+        screen_x = new_x + 30
+        screen_y = new_y + 15
+        
+        if 0 <= screen_y < 30 and 0 <= screen_x < 60:
+            # Выбираем символ в зависимости от позиции (чтобы было красивее)
+            char_idx = (abs(x) + abs(y)) % len(symbols)
+            screen[screen_y][screen_x] = symbols[char_idx]
+    
+    # Очищаем экран и рисуем (используем ANSI-коды для красного цвета)
+    os.system('clear' if os.name == 'posix' else 'cls')
+    print("\033[91m") # Красный цвет текста
+    for row in screen:
+        print("".join(row))
+    print("\033[0m") # Сброс цвета
+
+# Символы, которые ты просил
+symbols = ['%', '#', '+', '■']
+
+# Точки сердца
+heart_points = get_heart(1)
+
+try:
+    rotation = 0
+    while True:
+        draw_heart(heart_points, rotation, symbols)
+        rotation += 15 # Скорость вращения (градусы)
+        time.sleep(0.1) # Задержка между кадрами
+except KeyboardInterrupt:
+    # Чтобы выйти, нажми Ctrl+C
+    os.system('clear' if os.name == 'posix' else 'cls')
+    print("Выход...")import time
+import math
+import os
+import sys
+
+def get_heart(r):
+    # Генерация точек сердца по математической формуле
+    points = []
+    for y in range(-15, 15):
+        for x in range(-30, 30):
+            x_norm = x / 15.0
+            y_norm = y / 15.0
+            # Формула сердца: (x^2 + y^2 - 1)^3 - x^2 * y^3 <= 0
+            if (x_norm**2 + y_norm**2 - 1)**3 - (x_norm**2) * (y_norm**3) <= 0:
+                points.append((x, y))
+    return points
+
+def draw_heart(points, rotation, symbols):
+    # Создаем пустой экран (30 строк, 60 столбцов)
+    screen = [[' ' for _ in range(60)] for _ in range(30)]
+    
+    for x, y in points:
+        # Вращение координат
+        rad = math.radians(rotation)
+        new_x = int(x * math.cos(rad) - y * math.sin(rad))
+        new_y = int(x * math.sin(rad) + y * math.cos(rad))
+        
+        # Сдвигаем в центр экрана
+        screen_x = new_x + 30
+        screen_y = new_y + 15
+        
+        if 0 <= screen_y < 30 and 0 <= screen_x < 60:
+            # Выбираем символ в зависимости от позиции (чтобы было красивее)
+            char_idx = (abs(x) + abs(y)) % len(symbols)
+            screen[screen_y][screen_x] = symbols[char_idx]
+    
+    # Очищаем экран и рисуем (используем ANSI-коды для красного цвета)
+    os.system('clear' if os.name == 'posix' else 'cls')
+    print("\033[91m") # Красный цвет текста
+    for row in screen:
+        print("".join(row))
+    print("\033[0m") # Сброс цвета
+
+# Символы, которые ты просил
+symbols = ['%', '#', '+', '■']
+
+# Точки сердца
+heart_points = get_heart(1)
+
+try:
+    rotation = 0
+    while True:
+        draw_heart(heart_points, rotation, symbols)
+        rotation += 15 # Скорость вращения (градусы)
+        time.sleep(0.1) # Задержка между кадрами
+except KeyboardInterrupt:
+    # Чтобы выйти, нажми Ctrl+C
+    os.system('clear' if os.name == 'posix' else 'cls')
+    print("Выход...")
