@@ -1,30 +1,52 @@
 cat > heart.py << 'PYEOF'
 import time, os
 
-def draw_heart():
-    os.system('clear')
-    print("\033[91m") # Красный цвет
-    
-    # Ровное сердце из символов
-    heart = [
-        "   **     **   ",
-        " ****** ****** ",
-        "***************",
-        " ************* ",
-        "  ***********  ",
-        "   *********   ",
-        "    *******    ",
-        "     *****     ",
-        "      ***      ",
-        "       *       "
-    ]
-    
-    # Выводим сердце с заменой звездочек на нужные символы
-    for line in heart:
-        print(line.replace("*", "%"))
-        
-    print("\033[0m")
+# Ровный шаблон сердца
+heart_shape = [
+    "  ###   ###  ",
+    " ##### ##### ",
+    "#############",
+    " ########### ",
+    "  #########  ",
+    "   #######   ",
+    "    #####    ",
+    "     ###     ",
+    "      #      "
+]
 
-draw_heart()
+try:
+    while True:
+        os.system('clear')
+        # Пульсация цвета (красный и ярко-красный)
+        print("\033[91m") 
+        for line in heart_shape:
+            # Заменяем # на смесь %, + и #
+            mixed_line = ""
+            for char in line:
+                if char == '#':
+                    mixed_line += "%" # Можно поменять на + или #
+                else:
+                    mixed_line += " "
+            print(mixed_line)
+        
+        print("\033[0m")
+        time.sleep(0.5)
+        
+        os.system('clear')
+        print("\033[31m") # Темно-красный
+        for line in heart_shape:
+            mixed_line = ""
+            for char in line:
+                if char == '#':
+                    mixed_line += "+"
+                else:
+                    mixed_line += " "
+            print(mixed_line)
+        print("\033[0m")
+        time.sleep(0.5)
+        
+except KeyboardInterrupt:
+    os.system('clear')
+    print("Пока!")
 PYEOF
 python3 heart.py
