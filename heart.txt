@@ -1,58 +1,97 @@
-cat > heart.py << 'PYEOF'
-import time, os
+import time
+import os
 
-# Маленькое сердце
-small_heart = [
-    "  ***   ***  ",
-    " ***** ***** ",
-    "*************",
-    " *********** ",
-    "  *********  ",
-    "   *******   ",
-    "    *****    ",
-    "     ***     ",
-    "      *      "
-]
-
-# Большое сердце
-big_heart = [
-    "   *****   *****   ",
-    "  ******* *******  ",
-    " ***************** ",
-    "*******************",
-    " ***************** ",
-    "  ***************  ",
-    "   *************   ",
-    "    ***********    ",
-    "     *********     ",
-    "      *******      ",
-    "       *****       ",
-    "        ***        ",
-    "         *         "
-]
-
-def clear():
-    os.system('clear' if os.name == 'posix' else 'cls')
+def draw_heart(size):
+    os.system('clear')
+    print("\033[91m") # Красный цвет
+    
+    if size == "small":
+        heart = [
+            "  ***   ***  ",
+            " ***** ***** ",
+            "*************",
+            " *********** ",
+            "  *********  ",
+            "   *******   ",
+            "    *****    ",
+            "     ***     ",
+            "      *      "
+        ]
+    else:
+        heart = [
+            "   *****   *****   ",
+            "  ******* *******  ",
+            " ***************** ",
+            "*******************",
+            " ***************** ",
+            "  ***************  ",
+            "   *************   ",
+            "    ***********    ",
+            "     *********     ",
+            "      *******      ",
+            "       *****       ",
+            "        ***        ",
+            "         *         "
+        ]
+        
+    for line in heart:
+        print(line)
+    print("\033[0m")
 
 try:
     while True:
-        # Кадр 1: Маленькое
-        clear()
-        print("\033[91m")
-        for line in small_heart:
-            print("     " + line)
-        print("\033[0m")
-        time.sleep(0.6)
-
-        # Кадр 2: Большое
-        clear()
-        print("\033[91m")
-        for line in big_heart:
-            print(line)
-        print("\033[0m")
-        time.sleep(0.6)
-
+        draw_heart("small")
+        time.sleep(0.5)
+        draw_heart("big")
+        time.sleep(0.5)
 except KeyboardInterrupt:
-    clear()
-    print("Пульс остановлен.")
-PYEOF
+    os.system('clear')
+    print("Пока!")import time
+import os
+
+def draw_heart(size):
+    os.system('clear')
+    print("\033[91m") # Красный цвет
+    
+    if size == "small":
+        heart = [
+            "  ***   ***  ",
+            " ***** ***** ",
+            "*************",
+            " *********** ",
+            "  *********  ",
+            "   *******   ",
+            "    *****    ",
+            "     ***     ",
+            "      *      "
+        ]
+    else:
+        heart = [
+            "   *****   *****   ",
+            "  ******* *******  ",
+            " ***************** ",
+            "*******************",
+            " ***************** ",
+            "  ***************  ",
+            "   *************   ",
+            "    ***********    ",
+            "     *********     ",
+            "      *******      ",
+            "       *****       ",
+            "        ***        ",
+            "         *         "
+        ]
+        
+    for line in heart:
+        print(line)
+    print("\033[0m")
+
+try:
+    while True:
+        draw_heart("small")
+        time.sleep(0.5)
+        draw_heart("big")
+        time.sleep(0.5)
+except KeyboardInterrupt:
+    os.system('clear')
+    print("Пока!")
