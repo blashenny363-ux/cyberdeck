@@ -1,52 +1,117 @@
 cat > heart.py << 'PYEOF'
 import time, os
 
-# Ровный шаблон сердца
-heart_shape = [
-    "  ###   ###  ",
-    " ##### ##### ",
-    "#############",
-    " ########### ",
-    "  #########  ",
-    "   #######   ",
-    "    #####    ",
-    "     ###     ",
-    "      #      "
+# Маленькое сердце
+small_heart = [
+    "  ***   ***  ",
+    " ***** ***** ",
+    "*************",
+    " *********** ",
+    "  *********  ",
+    "   *******   ",
+    "    *****    ",
+    "     ***     ",
+    "      *      "
 ]
+
+# Большое сердце (пульс)
+big_heart = [
+    "   *****   *****   ",
+    "  ******* *******  ",
+    " ***************** ",
+    "*******************",
+    " ***************** ",
+    "  ***************  ",
+    "   *************   ",
+    "    ***********    ",
+    "     *********     ",
+    "      *******      ",
+    "       *****       ",
+    "        ***        ",
+    "         *         "
+]
+
+def clear():
+    os.system('clear' if os.name == 'posix' else 'cls')
 
 try:
     while True:
-        os.system('clear')
-        # Пульсация цвета (красный и ярко-красный)
-        print("\033[91m") 
-        for line in heart_shape:
-            # Заменяем # на смесь %, + и #
-            mixed_line = ""
-            for char in line:
-                if char == '#':
-                    mixed_line += "%" # Можно поменять на + или #
-                else:
-                    mixed_line += " "
-            print(mixed_line)
-        
+        # Кадр 1: Маленькое (сжалось)
+        clear()
+        print("\033[91m") # Красный
+        for line in small_heart:
+            print("     " + line) # Сдвигаем вправо для центровки
         print("\033[0m")
-        time.sleep(0.5)
-        
-        os.system('clear')
-        print("\033[31m") # Темно-красный
-        for line in heart_shape:
-            mixed_line = ""
-            for char in line:
-                if char == '#':
-                    mixed_line += "+"
-                else:
-                    mixed_line += " "
-            print(mixed_line)
+        time.sleep(0.6)
+
+        # Кадр 2: Большое (пульс)
+        clear()
+        print("\033[91m")
+        for line in big_heart:
+            print(line)
         print("\033[0m")
-        time.sleep(0.5)
-        
+        time.sleep(0.6)
+
 except KeyboardInterrupt:
-    os.system('clear')
-    print("Пока!")
+    clear()
+    print("Пульс остановлен.")
+PYEOF
+python3 heart.pycat > heart.py << 'PYEOF'
+import time, os
+
+# Маленькое сердце
+small_heart = [
+    "  ***   ***  ",
+    " ***** ***** ",
+    "*************",
+    " *********** ",
+    "  *********  ",
+    "   *******   ",
+    "    *****    ",
+    "     ***     ",
+    "      *      "
+]
+
+# Большое сердце (пульс)
+big_heart = [
+    "   *****   *****   ",
+    "  ******* *******  ",
+    " ***************** ",
+    "*******************",
+    " ***************** ",
+    "  ***************  ",
+    "   *************   ",
+    "    ***********    ",
+    "     *********     ",
+    "      *******      ",
+    "       *****       ",
+    "        ***        ",
+    "         *         "
+]
+
+def clear():
+    os.system('clear' if os.name == 'posix' else 'cls')
+
+try:
+    while True:
+        # Кадр 1: Маленькое (сжалось)
+        clear()
+        print("\033[91m") # Красный
+        for line in small_heart:
+            print("     " + line) # Сдвигаем вправо для центровки
+        print("\033[0m")
+        time.sleep(0.6)
+
+        # Кадр 2: Большое (пульс)
+        clear()
+        print("\033[91m")
+        for line in big_heart:
+            print(line)
+        print("\033[0m")
+        time.sleep(0.6)
+
+except KeyboardInterrupt:
+    clear()
+    print("Пульс остановлен.")
 PYEOF
 python3 heart.py
