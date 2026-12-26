@@ -1,48 +1,43 @@
-pkg update -y && pkg upgrade -y
-pkg install -y x11-repo
-pkg install -y termux-x11-nightly proot-distro pulseaudio wget
-proot-distro install alpine
+ROOT=$PREFIX/var/lib/proot-distro/installed-rootfs/alpine
+[ -d "$ROOT" ] || echo "ПУТЬ НЕ НАЙДЕН: $ROOT"
 
 proot-distro login alpine --shared-tmp -- sh -c '
-apk update && apk upgrade
-apk add dbus dbus-x11 openbox tint2 xterm pcmanfm feh firefox python3 py3-pip idle3 font-noto ttf-dejavu adwaita-icon-theme sudo
-adduser -D -s /bin/sh lite
-echo "lite:lite" | chpasswd
-mkdir -p /home/lite/.config/openbox /home/lite/.config/tint2
-cat > /home/lite/.config/openbox/autostart <<EOF
-tint2 &
-feh --bg-fill /usr/share/backgrounds/default.png 2>/dev/null || xsetroot -solid "#1e2a3a" &
+apk update
+for p in dbus dbus-x11 openbox tint2 xterm pcmanfm feh python3 py3-pip font-noto ttf-dejavu adwaita-icon-theme; do
+  apk add "$p" || echo "НЕТ ПАКЕТА: $p"
+done
+for b in firefox-esr firefox chromium netsurf falkon epiphany; do
+  if apk add "$b"; then echo "БРАУЗЕР УСТАНОВЛЕН: $b"; break; fi
+done
+'
+
+cat > $ROOT/usr/local/bin/browser <<'EOF'
+#!/bin/sh
+export MOZ_FAKE_NO_SANDBOX=1 MOZ_DISABLE_CONTENT_SANDBOX=1
+for b in firefox-esr firefox chromium netsurf-gtk3 netsurf falkon epiphany; do
+  if command -v "$b" >/dev/null 2>&1; then
+    case "$b" in
+      chromium*) exec "$b" --no-sandbox "$@" ;;
+      *) exec "$b" "$@" ;;
+    esac
+  fi
+done
+xmessage "Браузер не установлен"
 EOF
-cat > /home/lite/.config/openbox/menu.xml <<EOF
+chmod 755 $ROOT/usr/local/bin/browser
+
+cat > $ROOT/home/lite/.config/openbox/menu.xml <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <openbox_menu xmlns="http://openbox.org/3.4/menu">
 <menu id="root-menu" label="Меню">
-  <item label="Firefox"><action name="Execute"><command>env MOZ_FAKE_NO_SANDBOX=1 MOZ_DISABLE_CONTENT_SANDBOX=1 firefox</command></action></item>
+  <item label="Браузер"><action name="Execute"><command>browser</command></action></item>
   <item label="Терминал"><action name="Execute"><command>xterm -fa Monospace -fs 12 -bg black -fg white</command></action></item>
   <item label="Python (консоль)"><action name="Execute"><command>xterm -fa Monospace -fs 12 -bg black -fg white -e python3</command></action></item>
-  <item label="Python IDLE"><action name="Execute"><command>idle3</command></action></item>
   <item label="Файлы"><action name="Execute"><command>pcmanfm</command></action></item>
   <separator/>
   <item label="Выход"><action name="Exit"/></item>
 </menu>
 </openbox_menu>
 EOF
-chown -R lite:lite /home/lite
-'
-
-cat > ~/start-lite.sh <<'EOF'
-#!/data/data/com.termux/files/usr/bin/bash
-termux-wake-lock
-pkill -f termux.x11 2>/dev/null
-pkill pulseaudio 2>/dev/null
-pulseaudio --start --exit-idle-time=-1 --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1"
-termux-x11 :0 >/dev/null 2>&1 &
-sleep 3
-am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1
-proot-distro login alpine --user lite --shared-tmp -- env DISPLAY=:0 PULSE_SERVER=127.0.0.1 dbus-launch --exit-with-session openbox-session
-EOF
-chmod +x ~/start-lite.sh
-
-grep -q start-lite.sh ~/.bashrc || echo 'pgrep -f termux.x11 >/dev/null || (bash ~/start-lite.sh >/dev/null 2>&1 &)' >> ~/.bashrc
 
 echo "ГОТОВО. Запуск: ~/start-lite.sh"
